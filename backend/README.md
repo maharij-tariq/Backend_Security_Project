@@ -1,15 +1,13 @@
-# Backend App Security – JWT & HTTP-Only Cookie Authentication
+## About This Code
+This code adds a rate limit to the login route in Node.js and Express. It stops users from trying a wrong password too many times in a short time.
 
-A Node.js and Express backend security project implementing user signup, login, and protected routes using JWT stored in `HTTP-Only` cookies.
+## What It Does
+- Blocks an IP address after too many failed login tries.
+- Does not count successful logins (`skipSuccessfulRequests: true`).
+- Sends a clear `429` error message with the wait time left (`secondsLeft`).
+- Tested in Postman.
 
-## Features
-- **User Signup & Login:** Password hashing with `bcrypt` and user storage in MongoDB.
-- **HTTP-Only Cookie Auth:** Stores JWT tokens securely in `httpOnly` cookies to protect against XSS attacks.
-- **Auth Middleware:** Verifies JWT tokens on protected routes and attaches decoded user data to `req.user`.
-- **Built-in HTML Login Form:** Server-rendered HTML login page with automatic redirect to protected routes.
-
-## Tech Stack
-- Node.js & Express.js
-- MongoDB & Mongoose
-- JSON Web Token (`jsonwebtoken`) & `bcrypt`
-- `cookie-parser`
+## Tools Used
+- Node.js
+- Express.js
+- `express-rate-limit`

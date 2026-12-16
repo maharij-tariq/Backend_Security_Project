@@ -55,3 +55,9 @@ export const profile = async (req, res) => {
   }
 };
 
+export  const getAll = (req,res) =>{
+   const dummyData = {
+    users : [{userId : 1 , name : "mahairj",email:"maharij@tariq"}]
+   }
+   return res.status(200).json({message:'data fetched successfully', user: dummyData})
+}

@@ -1,26 +1,28 @@
+import { decryptPayload } from "../utils/token.js";
 
-import jwt from "jsonwebtoken";
-
-const authMiddleware = (req, res, next) => {
+const authMiddleware = async (req, res, next) => {
   try {
     const token = req.cookies?.token;
     if (!token) {
       return res.status(401).json({
-        message: "Token not provided"
+        message: "Token not provided",
       });
     }
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
+
+    const decoded = await decryptPayload(token);
+
     // Store user data
-    req.user = decoded;
+    req.user = {
+      id: decoded.id,
+      role: decoded.role,
+    };
     next();
   } catch (error) {
     return res.status(401).json({
-      message: "Invalid or expired token"
+      message: "Invalid or expired token",
     });
   }
 };
 
 export default authMiddleware;
+

@@ -1,15 +1,20 @@
-# Backend App Security – JWT & HTTP-Only Cookie Authentication
+# JWE Auth API (Node.js + Express + Mongoose + jose)
 
-A Node.js and Express backend security project implementing user signup, login, and protected routes using JWT stored in `HTTP-Only` cookies.
+Encrypted JWT (**JWE**) authentication using **direct AES-256-GCM** (`alg: "dir"`, `enc: "A256GCM"`) with `httpOnly` cookies so token payloads (`id`, `role`) stay confidential in the browser.
 
 ## Features
-- **User Signup & Login:** Password hashing with `bcrypt` and user storage in MongoDB.
-- **HTTP-Only Cookie Auth:** Stores JWT tokens securely in `httpOnly` cookies to protect against XSS attacks.
-- **Auth Middleware:** Verifies JWT tokens on protected routes and attaches decoded user data to `req.user`.
-- **Built-in HTML Login Form:** Server-rendered HTML login page with automatic redirect to protected routes.
+- 5-part JWE tokens (`header.encryptedKey.iv.ciphertext.tag`) via `jose`
+- Deterministic 32-byte encryption key derived from `JWT_ENC_SECRET` using SHA-256
+- `httpOnly` cookie storage with environment-aware `secure` and `sameSite` flags
+- Protected route decryption in `authMiddleware` (`req.user`)
 
-## Tech Stack
-- Node.js & Express.js
-- MongoDB & Mongoose
-- JSON Web Token (`jsonwebtoken`) & `bcrypt`
-- `cookie-parser`
+## Environment Variables
+Create a `.env` file:
+
+```env
+PORT=5003
+MONGO_URI=your-mongodb-connection-string
+JWT_ENC_SECRET=your-strong-secret-key
+NODE_ENV=development
+
+

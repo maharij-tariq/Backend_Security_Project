@@ -1,21 +1,20 @@
-# Express Backend API (CORS Configured)
+# JWE Auth API (Node.js + Express + Mongoose + jose)
 
-A Node.js and Express.js backend service configured with Cross-Origin Resource Sharing (CORS) to allow safe communication with the React frontend.
+Encrypted JWT (**JWE**) authentication using **direct AES-256-GCM** (`alg: "dir"`, `enc: "A256GCM"`) with `httpOnly` cookies so token payloads (`id`, `role`) stay confidential in the browser.
 
 ## Features
-- Configured `cors` middleware with allowed frontend origin (`http://localhost:5173` / `http://localhost:5174`)
-- Enabled `credentials: true` for cookies and authenticated requests
-- Defined allowed HTTP methods (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`) and headers (`Content-Type`, `Authorization`)
-- Ready for REST API routes and database integration
+- 5-part JWE tokens (`header.encryptedKey.iv.ciphertext.tag`) via `jose`
+- Deterministic 32-byte encryption key derived from `JWT_ENC_SECRET` using SHA-256
+- `httpOnly` cookie storage with environment-aware `secure` and `sameSite` flags
+- Protected route decryption in `authMiddleware` (`req.user`)
 
-## Tech Stack
-- **Backend:** Node.js, Express.js
-- **Middleware:** `cors`
-- **Frontend Client:** React (`fetch` / `axios`)
+## Environment Variables
+Create a `.env` file:
 
-## Setup & Run
+```env
+PORT=5003
+MONGO_URI=your-mongodb-connection-string
+JWT_ENC_SECRET=your-strong-secret-key
+NODE_ENV=development
 
-1. Install dependencies:
-   ```bash
-   npm install
 

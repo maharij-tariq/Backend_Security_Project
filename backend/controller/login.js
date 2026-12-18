@@ -1,25 +1,23 @@
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
 import User from "../model/signup.js";
 import { verifyGoogleToken } from "../utils/google.js";
+import { encryptPayload } from "../utils/token.js";
 import { googleAuthSchema } from "../validations/auth.validation.js";
+import { cookieOptions } from "../utils/cookisOptions.js";
 
-export const setAuthCookie = (res, user) => {
-  const token = jwt.sign(
+export const setAuthCookie = async (res, user) => {
+  const token = await encryptPayload(
     {
-      id: user._id,
+      id: String(user._id),
       role: user.role,
     },
-    process.env.JWT_SECRET,
-    {
-      expiresIn: process.env.JWT_EXPIRES_IN,
-    }
+    process.env.JWT_EXPIRES_IN || "1d"
   );
 
-  res.cookie("token", token, {
+  res.cookie("token", token, cookieOptions(), {
     httpOnly: true,
-    secure: false,
-    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     path: "/",
     maxAge: 24 * 60 * 60 * 1000,
   });
@@ -48,7 +46,6 @@ export const login = async (req, res) => {
       <script>
         const GOOGLE_CLIENT_ID = "${clientId}";
         const form = document.getElementById("loginForm");
-        const resultEl = document.getElementById("result");
 
         form.addEventListener("submit", async (e) => {
           e.preventDefault();
@@ -63,7 +60,7 @@ export const login = async (req, res) => {
           });
 
           const data = await res.json();
-          resultEl.textContent = JSON.stringify(data, null, 2);
+          alert(data.message || (res.ok ? "Login successful" : "Login failed"));
         });
 
         async function handleGoogleCredential(response) {
@@ -77,7 +74,7 @@ export const login = async (req, res) => {
           });
 
           const data = await res.json();
-          resultEl.textContent = JSON.stringify(data, null, 2);
+          alert(data.message || (res.ok ? "Google login successful" : "Google login failed"));
         }
 
         function initGoogleButton() {
@@ -131,7 +128,7 @@ export const login = async (req, res) => {
       });
     }
 
-    setAuthCookie(res, user);
+    await setAuthCookie(res, user);
 
     res.status(200).json({
       message: "Login successful",
@@ -180,6 +177,7 @@ export const googleLogin = async (req, res) => {
         googleId,
         provider: "google",
         role: "customer",
+        password,
       });
     } else if (!user.googleId) {
       user.googleId = googleId;
@@ -189,7 +187,7 @@ export const googleLogin = async (req, res) => {
       await user.save();
     }
 
-    setAuthCookie(res, user);
+    await setAuthCookie(res, user);
 
     res.status(200).json({
       message: "Google login successful",
